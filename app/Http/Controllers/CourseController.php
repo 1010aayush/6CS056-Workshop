@@ -12,7 +12,6 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        // admin sees all courses, a normal user only their own
         $courses = $request->user()->role === 'admin'
             ? Course::with('user')->latest()->get()
             : $request->user()->courses()->with('user')->latest()->get();
@@ -22,6 +21,23 @@ class CourseController extends Controller
         ]);
     }
 
+    // GET /courses/search?search=laravel  (returns JSON)
+    public function search(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+
+        // admin searches all courses, normal user only their own
+        $query = $request->user()->role === 'admin'
+            ? Course::with('user')
+            : $request->user()->courses()->with('user');
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json($query->latest()->get());
+    }
+
     public function create()
     {
         return view('course.create');
@@ -29,7 +45,6 @@ class CourseController extends Controller
 
     public function store(StoreCourseRequest $request)
     {
-        // owner comes from the logged in user, not from the browser
         $course = $request->user()->courses()->create($request->validated());
 
         return redirect()

@@ -9,7 +9,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Only for logged out visitors
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -18,9 +17,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Only for logged in users
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // search/data routes must come before the resource routes
+    Route::get('courses/search', [CourseController::class, 'search'])->name('courses.search');
+    Route::get('students/data', [StudentController::class, 'data'])->name('students.data');
 
     Route::resource('students', StudentController::class);
     Route::resource('courses', CourseController::class);
