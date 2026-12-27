@@ -3,40 +3,28 @@
 @section('title', 'Register')
 
 @section('content')
-    <h1>Register</h1>
+    <div class="mx-auto w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <h1 class="mb-1 text-2xl font-bold">Register</h1>
+        <p class="mb-6 text-sm text-gray-500">Create an account to get started.</p>
 
-    @include('partials.errors')
+        @include('partials.errors')
 
-    <form action="{{ route('register') }}" method="POST">
-        @csrf
+        <form action="{{ route('register') }}" method="POST">
+            @csrf
 
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" value="{{ old('name') }}">
-        </div>
-        <br>
+            <x-form-input name="name" label="Name" />
+            <x-form-input name="email" label="Email" type="email" />
+            <x-form-input name="password" label="Password" type="password" />
+            <x-form-input name="password_confirmation" label="Confirm Password" type="password" />
 
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}">
-        </div>
-        <br>
+            <button type="submit" class="w-full cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                Register
+            </button>
+        </form>
 
-        <div>
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password">
-        </div>
-        <br>
-
-        <div>
-            <label for="password_confirmation">Confirm Password</label>
-            <input type="password" id="password_confirmation" name="password_confirmation">
-        </div>
-        <br>
-
-        <button type="submit">Register</button>
-    </form>
-
-    <br>
-    <a href="{{ route('login') }}">Already have an account? Login</a>
+        <p class="mt-4 text-center text-sm text-gray-600">
+            Already have an account?
+            <a href="{{ route('login') }}" class="font-medium text-blue-600 hover:underline">Login</a>
+        </p>
+    </div>
 @endsection

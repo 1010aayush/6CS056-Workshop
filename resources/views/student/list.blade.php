@@ -3,39 +3,54 @@
 @section('title', 'Students')
 
 @section('content')
-    <h1>Students</h1>
+    <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold">Students</h1>
+            <p class="text-sm text-gray-500">Manage the students enrolled at the institute.</p>
+        </div>
 
-    <a href="{{ route('students.create') }}">Create Student</a>
-
-    <div>
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search students..."
-        >
+        <a href="{{ route('students.create') }}" class="inline-flex cursor-pointer items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            Add Student
+        </a>
     </div>
 
-    <p id="student-error" style="color: red;"></p>
+    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 p-4">
+            <input
+                type="search"
+                id="student-search"
+                placeholder="Search students..."
+                class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 md:max-w-sm"
+            >
+            <p id="student-error" class="mt-2 text-sm text-red-600"></p>
+        </div>
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-        </tbody>
-    </table>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[600px] text-left text-sm">
+                <thead class="bg-gray-100 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">ID</th>
+                        <th class="px-4 py-3 font-semibold">Name</th>
+                        <th class="px-4 py-3 font-semibold">Email</th>
+                        <th class="px-4 py-3 font-semibold">Phone</th>
+                        <th class="px-4 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-gray-200">
+                    {{-- Students will be loaded using Fetch API --}}
+                </tbody>
+            </table>
+        </div>
 
-    <div id="student-pagination">
-        <button type="button" id="student-previous" disabled>Previous</button>
-        <span id="student-page">Page 1</span>
-        <button type="button" id="student-next">Next</button>
+        <div id="student-pagination" class="flex items-center justify-between gap-2 border-t border-gray-200 p-4">
+            <button type="button" id="student-previous" disabled class="cursor-pointer rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50">
+                Previous
+            </button>
+            <span id="student-page" class="text-sm text-gray-600">Page 1</span>
+            <button type="button" id="student-next" class="cursor-pointer rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50">
+                Next
+            </button>
+        </div>
     </div>
 @endsection
 
@@ -60,7 +75,6 @@
         const search = studentSearch.value.trim();
         const params = new URLSearchParams({ search: search, page: page });
 
-        // cancel the previous request
         if (studentController) {
             studentController.abort();
         }
@@ -99,7 +113,7 @@
         if (data.students.length === 0) {
             return `
                 <tr>
-                    <td colspan="5">No students found.</td>
+                    <td colspan="5" class="px-4 py-6 text-center text-gray-500">No students found.</td>
                 </tr>
             `;
         }
@@ -109,18 +123,18 @@
 
         data.students.forEach(student => {
             studentTableRows += `
-                <tr>
-                    <td>${student.id}</td>
-                    <td>${escapeHtml(student.name)}</td>
-                    <td>${escapeHtml(student.email)}</td>
-                    <td>${escapeHtml(student.phone)}</td>
-                    <td>
-                        <a href="/students/${student.id}">View</a>
-                        <a href="/students/${student.id}/edit">Edit</a>
-                        <form action="/students/${student.id}" method="POST" style="display:inline" onsubmit="return confirm('Are you sure you want to delete this record?')">
+                <tr class="hover:bg-gray-50">
+                    <td class="whitespace-nowrap px-4 py-3">${student.id}</td>
+                    <td class="whitespace-nowrap px-4 py-3 font-medium">${escapeHtml(student.name)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.email)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.phone)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">
+                        <a href="/students/${student.id}" class="mr-3 text-blue-600 hover:underline">View</a>
+                        <a href="/students/${student.id}/edit" class="mr-3 text-gray-700 hover:underline">Edit</a>
+                        <form action="/students/${student.id}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this record?')">
                             <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
                             <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit">Delete</button>
+                            <button type="submit" class="cursor-pointer text-red-600 hover:underline">Delete</button>
                         </form>
                     </td>
                 </tr>
@@ -141,7 +155,6 @@
         pageLabel.textContent = `Page ${currentStudentPage}`;
     }
 
-    // first page is loaded with fetch, not by the controller
     document.addEventListener('DOMContentLoaded', function () {
         loadStudents(1);
     });
@@ -158,7 +171,6 @@
         }
     });
 
-    // debounced search, always starts from page 1
     studentSearch.addEventListener('input', function () {
         clearTimeout(studentSearchTimeout);
 
